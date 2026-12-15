@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-supplychain-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSupplychain",
+  "ontologySha256": "244dd0b948b2842c320b838dc9bdea93c61f08086792dcc1cec51603a604ad98",
+  "ontologyMetadataSha256": "08b4777c408dbe94b58224614a2414422dc16bd6c8857f523c3bc75fca171bbe",
+  "sdkTreeSha256": "0244da5793ee36c39024284c7fe40fedb0be15304b792e889107734ef04805c4",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "5b9304df7820a2bba6cc26495d9067bc0f3c65ae684e54e2fb9e31c3b57f366e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "410ff1de95b8d96048f7d6f7f41262bf0bbd47ab4f6f9926772d2aa3288565c2"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "396314863ac4d965148cf977b8a1315da58c6356a3fb51d323f016c1b5ea3cd0"
+    },
+    {
+      "path": "sdk/ontology/actions/assertDependencyEdge.ts",
+      "sha256": "dd9ab2ce16eecc49ec32f9e62137ba3dfcb3baba8e91efcbe70c46549ba7b109"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateSupplier.ts",
+      "sha256": "5f6137927b0c369411415309ab290b2bdee19dc2cd47fe1ce9add86cf868834a"
+    },
+    {
+      "path": "sdk/ontology/actions/registerSupplyNode.ts",
+      "sha256": "cacfca2cecec55c29eb74f90d69ea017c9bfaf77ddc1d4a348f7bec900f317f0"
+    },
+    {
+      "path": "sdk/ontology/actions/updateNodeRiskScore.ts",
+      "sha256": "97dca28553eadf97b4762fba89d3b311d7552d9aea75ee6bb5a9a713eada34aa"
+    },
+    {
+      "path": "sdk/ontology/actions/verifySupplierIdentity.ts",
+      "sha256": "496303895c5fa991e118dcd279ad474a6b5e1d154691d30375550ca910a29b73"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "8cc4ad5a424624179387800e07e2dea4247f8c831f572cfdd9af767e8412cade"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "6fad30ae978d76d617ef2a6ee6adf88c732f7ffb37c2153bde79e7f336bbf67f"
+    },
+    {
+      "path": "sdk/ontology/objects/AssemblyProduct.ts",
+      "sha256": "83d8e2be509dacb0a79ed1f9e69a5783b182e10b9032852b9357dc0d5c72d2fe"
+    },
+    {
+      "path": "sdk/ontology/objects/CompanyEntity.ts",
+      "sha256": "d60c1010ffea8c935100a6cab678d404ef701fb33aae6a73e1257185cfe01ced"
+    },
+    {
+      "path": "sdk/ontology/objects/DependencyEdge.ts",
+      "sha256": "bfe0cdb15596af37b3ea568f04f5c8494b7e9b4547fb92e150cd0b739e7c486f"
+    },
+    {
+      "path": "sdk/ontology/objects/MaterialItem.ts",
+      "sha256": "6f1015e84b2d7e8df7ffa4bfefcb474cc133e08c82846f7fca75fcb66e7156ac"
+    },
+    {
+      "path": "sdk/ontology/objects/SupplierEntity.ts",
+      "sha256": "312e838cef6c90d3f83c7ab8dfb303304612ccb316dd1643987221dbd4b98383"
+    },
+    {
+      "path": "sdk/ontology/objects/SupplyNode.ts",
+      "sha256": "cfa3c57164b926bb38ec2924775d03442d374e4944f1d3755256212553acd118"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
