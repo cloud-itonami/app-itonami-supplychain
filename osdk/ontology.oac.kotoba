@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-supplychain
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.supplygraphregistry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-supplychain")
+  (:iri-base "https://itonami.cloud/ns/supply-graph-registry#")
+
+  (class :supply-graph-registry/SupplyNode
+    (:extends [:kotoba/Resource])
+    (:implements [:supply-graph-registry/DomainGovernedArtifact])
+    (:primary-key :supply-graph-registry/entityId)
+    (:required [:supply-graph-registry/entityId :supply-graph-registry/nodeKind :supply-graph-registry/displayName :supply-graph-registry/riskScore :supply-graph-registry/isicCode :supply-graph-registry/lastUpdated])
+    (:invariant "Every SupplyGraphNode must carry a non-empty entityId and a valid nodeKind from the set {material, assembly, supplier, company}.")
+    (:meaning "Base contract for all nodes in the supply graph"))
+
+  (class :supply-graph-registry/DependencyEdge
+    (:extends [:kotoba/Resource])
+    (:implements [:supply-graph-registry/DomainGovernedArtifact])
+    (:primary-key :supply-graph-registry/edgeId)
+    (:required [:supply-graph-registry/edgeId :supply-graph-registry/relationType :supply-graph-registry/sourceNodeId :supply-graph-registry/targetNodeId :supply-graph-registry/confidence :supply-graph-registry/registeredAt :supply-graph-registry/entityId])
+    (:invariant "A DependencyEdge must reference exactly two distinct SupplyNode entityIds and its relationType must be one of {suppliesMaterial, materialInA")
+    (:meaning "Contract governing directed edges between supply nodes"))
+
+  (class :supply-graph-registry/SupplierEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:supply-graph-registry/DomainGovernedArtifact])
+    (:primary-key :supply-graph-registry/entityId)
+    (:required [:supply-graph-registry/entityId :supply-graph-registry/legalName :supply-graph-registry/countryCode :supply-graph-registry/riskScore :supply-graph-registry/isActive :supply-graph-registry/lastVerified])
+    (:invariant "The riskScore property on any node must be a double in the closed interval [0.0, 1.0]; values outside this range are rejected.")
+    (:meaning "Enforces bounds on risk scoring across all node types"))
+
+  (class :supply-graph-registry/MaterialItem
+    (:extends [:kotoba/Resource])
+    (:implements [:supply-graph-registry/DomainGovernedArtifact])
+    (:primary-key :supply-graph-registry/entityId)
+    (:required [:supply-graph-registry/entityId :supply-graph-registry/materialName :supply-graph-registry/unitOfMeasure :supply-graph-registry/riskScore :supply-graph-registry/isSubstitutable :supply-graph-registry/firstRegistered])
+    (:invariant "All entityId and edgeId values must match their canonical derivation patterns (node-{nodeId} or dep-{from}-{relation}-{to}) and be lowercase")
+    (:meaning "Ensures identity keys are derived, not user-supplied"))
+
+  (class :supply-graph-registry/AssemblyProduct
+    (:extends [:kotoba/Resource])
+    (:implements [:supply-graph-registry/DomainGovernedArtifact])
+    (:primary-key :supply-graph-registry/entityId)
+    (:required [:supply-graph-registry/entityId :supply-graph-registry/productName :supply-graph-registry/componentCount :supply-graph-registry/riskScore :supply-graph-registry/isProductionReady :supply-graph-registry/lastAssessed])
+    (:invariant "When present, the isicCode property must be a valid ISIC Rev.5 code string; the blueprint-level default is 6390.")
+    (:meaning "Binds industry classification to nodes via ISIC Rev.5"))
+
+  (class :supply-graph-registry/CompanyEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:supply-graph-registry/DomainGovernedArtifact])
+    (:primary-key :supply-graph-registry/entityId)
+    (:required [:supply-graph-registry/entityId :supply-graph-registry/companyName :supply-graph-registry/isicCode :supply-graph-registry/riskScore :supply-graph-registry/isVerified :supply-graph-registry/registeredAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A specialised supply node of kind 'company' representing a corporate entity in the supply graph."))
+
+  (relation :supply-graph-registry/suppliesMaterial
+    (:from :supply-graph-registry/SupplierEntity)
+    (:to :supply-graph-registry/MaterialItem)
+    (:foreign-key :supply-graph-registry/entityId))
+
+  (relation :supply-graph-registry/materialInAssembly
+    (:from :supply-graph-registry/MaterialItem)
+    (:to :supply-graph-registry/AssemblyProduct)
+    (:foreign-key :supply-graph-registry/entityId))
+
+  (relation :supply-graph-registry/operatedByCompany
+    (:from :supply-graph-registry/SupplierEntity)
+    (:to :supply-graph-registry/CompanyEntity)
+    (:foreign-key :supply-graph-registry/entityId))
+
+  (relation :supply-graph-registry/producedByCompany
+    (:from :supply-graph-registry/AssemblyProduct)
+    (:to :supply-graph-registry/CompanyEntity)
+    (:foreign-key :supply-graph-registry/entityId))
+
+  (relation :supply-graph-registry/dependencyEdgeLinks
+    (:from :supply-graph-registry/SupplyNode)
+    (:to :supply-graph-registry/DependencyEdge)
+    (:foreign-key :supply-graph-registry/entityId))
+
+  (action :supply-graph-registry/register-supply-node
+    (:target :supply-graph-registry/SupplyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new supply node record on the AT PDS with the given nodeKind, displayName, and initial riskScore."))
+
+  (action :supply-graph-registry/assert-dependency-edge
+    (:target :supply-graph-registry/DependencyEdge)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new dependency edge between two existing supply nodes with the specified relationType and confidence."))
+
+  (action :supply-graph-registry/update-node-risk-score
+    (:target :supply-graph-registry/SupplyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Revise the riskScore on an existing supply node and record the assessment timestamp."))
+
+  (action :supply-graph-registry/verify-supplier-identity
+    (:target :supply-graph-registry/SupplierEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a supplier entity as verified and update the lastVerified timestamp."))
+
+  (action :supply-graph-registry/deactivate-supplier
+    (:target :supply-graph-registry/SupplierEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Set isActive to false on a supplier entity, flagging it as inactive in the registry."))
+
+)
