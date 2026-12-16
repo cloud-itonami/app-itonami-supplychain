@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MaterialItem } from './MaterialItem.js';
-import type { CompanyEntity } from './CompanyEntity.js';
+import type { AssemblyProduct } from './AssemblyProduct.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,46 @@ import type {
 
 export namespace SupplierEntity {
   export type PropertyKeys =
-    | 'countryCode'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deactivatedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'identityVerified'
     | 'isActive'
-    | 'lastVerified'
-    | 'legalName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'riskScore'
+    | 'supplierName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly suppliedAssemblies: AssemblyProduct.ObjectSet;
     readonly suppliedMaterials: MaterialItem.ObjectSet;
-    readonly suppliersOf: CompanyEntity.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CountryCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly countryCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeactivatedAt'
+     */
+    readonly deactivatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +85,39 @@ export namespace SupplierEntity {
     /**
      *   property status: active
      *
+     *   display name: 'IdentityVerified'
+     */
+    readonly identityVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegalName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly legalName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RiskScore'
      */
     readonly riskScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SupplierName'
+     */
+    readonly supplierName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface SupplierEntity extends $ObjectTypeDefinition {
     strictProps: SupplierEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SupplierEntity';
-    description: "A specialised supply node of kind 'supplier' that provides materials to assemblies.";
+    description: "A registered supplier that provides materials to assemblies. Maps to the 'supplier' node kind. Identity verification is enforced via the verifySupplierIdentity action.";
     displayName: 'Supplier Entity';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface SupplierEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      suppliedAssemblies: $ObjectMetadata.Link<AssemblyProduct, true>;
       suppliedMaterials: $ObjectMetadata.Link<MaterialItem, true>;
-      suppliersOf: $ObjectMetadata.Link<CompanyEntity, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +185,21 @@ export interface SupplierEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CountryCode'
+       *   display name: 'CanonicalTargetId'
        */
-      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeactivatedAt'
+       */
+      deactivatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +227,39 @@ export interface SupplierEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IdentityVerified'
+       */
+      identityVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegalName'
+       *   display name: 'RepositoryAnchorId'
        */
-      legalName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RiskScore'
        */
       riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SupplierName'
+       */
+      supplierName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

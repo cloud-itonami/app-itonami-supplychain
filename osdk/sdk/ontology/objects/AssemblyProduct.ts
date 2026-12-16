@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MaterialItem } from './MaterialItem.js';
-import type { CompanyEntity } from './CompanyEntity.js';
+import type { SupplierEntity } from './SupplierEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,39 @@ import type {
 
 export namespace AssemblyProduct {
   export type PropertyKeys =
-    | 'componentCount'
+    | 'billOfMaterialsCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProductionReady'
-    | 'lastAssessed'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
     | 'productName'
+    | 'repositoryAnchorId'
     | 'riskScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assembliesProduced: CompanyEntity.ObjectSet;
-    readonly componentMaterials: $SingleLinkAccessor<MaterialItem>;
+    readonly consumedMaterials: MaterialItem.ObjectSet;
+    readonly receivingAssemblies: $SingleLinkAccessor<SupplierEntity>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentCount'
+     *   display name: 'BillOfMaterialsCount'
      */
-    readonly componentCount: $PropType['integer'] | undefined;
+    readonly billOfMaterialsCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +84,27 @@ export namespace AssemblyProduct {
     /**
      *   property status: active
      *
-     *   display name: 'IsProductionReady'
+     *   display name: 'LastUpdated'
      */
-    readonly isProductionReady: $PropType['boolean'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastAssessed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastAssessed: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProductName'
      */
     readonly productName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface AssemblyProduct extends $ObjectTypeDefinition {
     strictProps: AssemblyProduct.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AssemblyProduct';
-    description: "A specialised supply node of kind 'assembly' that is composed of one or more materials.";
+    description: "An assembled product composed of one or more material items. Maps to the 'assembly' node kind in the supply graph.";
     displayName: 'Assembly Product';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface AssemblyProduct extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assembliesProduced: $ObjectMetadata.Link<CompanyEntity, true>;
-      componentMaterials: $ObjectMetadata.Link<MaterialItem, false>;
+      consumedMaterials: $ObjectMetadata.Link<MaterialItem, true>;
+      receivingAssemblies: $ObjectMetadata.Link<SupplierEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +178,15 @@ export interface AssemblyProduct extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentCount'
+       *   display name: 'BillOfMaterialsCount'
        */
-      componentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      billOfMaterialsCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +220,27 @@ export interface AssemblyProduct extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProductionReady'
+       *   display name: 'LastUpdated'
        */
-      isProductionReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastAssessed'
+       *   display name: 'OntologyVerificationState'
        */
-      lastAssessed: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProductName'
        */
       productName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

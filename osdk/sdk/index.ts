@@ -14,7 +14,9 @@ export {
   AssemblyProduct,
   CompanyEntity,
   DependencyEdge,
+  RepositoryAnchor,
   MaterialItem,
+  SekaiShushuDomain,
   SupplierEntity,
   SupplyNode,
 } from './ontology/objects.js';

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-supplychain under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,70 +128,23 @@ export const objSupplyNode = defineObject({
   apiName: "SupplyNode",
   displayName: "Supply Node",
   pluralDisplayName: "Supply Nodes",
-  description: "A node in the supply graph representing a material, assembly, supplier, or company entity, identified by a derived PDS record key.",
+  description: "A single node in the supply graph, typed as material, assembly, supplier, or company. Each node is identified by a lowercased node-{nodeId} key written to the AT PDS record collect",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     nodeKind: str(),
-    displayName: str(),
     riskScore: dbl(),
-    isicCode: str(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDependencyEdge = defineObject({
-  apiName: "DependencyEdge",
-  displayName: "Dependency Edge",
-  pluralDisplayName: "Dependency Edges",
-  description: "A directed edge between two supply nodes, carrying a relation type that encodes supply or composition semantics.",
-  primaryKeyPropertyApiName: "edgeId",
-  titlePropertyApiName: "edgeId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    edgeId: str(),
-    relationType: str(),
-    sourceNodeId: str(),
-    targetNodeId: str(),
-    confidence: dbl(),
+    isRegistered: bool(),
     registeredAt: ts(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSupplierEntity = defineObject({
-  apiName: "SupplierEntity",
-  displayName: "Supplier Entity",
-  pluralDisplayName: "Supplier Entitys",
-  description: "A specialised supply node of kind 'supplier' that provides materials to assemblies.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    legalName: str(),
-    countryCode: str(),
-    riskScore: dbl(),
-    isActive: bool(),
-    lastVerified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,7 +154,7 @@ export const objMaterialItem = defineObject({
   apiName: "MaterialItem",
   displayName: "Material Item",
   pluralDisplayName: "Material Items",
-  description: "A specialised supply node of kind 'material' that can be supplied by suppliers and composed into assemblies.",
+  description: "A raw or processed material that can be supplied by a supplier and consumed by an assembly. Maps to the 'material' node kind in the supply graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -166,12 +163,14 @@ export const objMaterialItem = defineObject({
     materialName: str(),
     unitOfMeasure: str(),
     riskScore: dbl(),
-    isSubstitutable: bool(),
-    firstRegistered: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,21 +180,50 @@ export const objAssemblyProduct = defineObject({
   apiName: "AssemblyProduct",
   displayName: "Assembly Product",
   pluralDisplayName: "Assembly Products",
-  description: "A specialised supply node of kind 'assembly' that is composed of one or more materials.",
+  description: "An assembled product composed of one or more material items. Maps to the 'assembly' node kind in the supply graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     productName: str(),
-    componentCount: int(),
+    billOfMaterialsCount: int(),
     riskScore: dbl(),
-    isProductionReady: bool(),
-    lastAssessed: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSupplierEntity = defineObject({
+  apiName: "SupplierEntity",
+  displayName: "Supplier Entity",
+  pluralDisplayName: "Supplier Entitys",
+  description: "A registered supplier that provides materials to assemblies. Maps to the 'supplier' node kind. Identity verification is enforced via the verifySupplierIdentity action.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    supplierName: str(),
+    identityVerified: bool(),
+    isActive: bool(),
+    riskScore: dbl(),
+    deactivatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,7 +233,7 @@ export const objCompanyEntity = defineObject({
   apiName: "CompanyEntity",
   displayName: "Company Entity",
   pluralDisplayName: "Company Entitys",
-  description: "A specialised supply node of kind 'company' representing a corporate entity in the supply graph.",
+  description: "A corporate entity that may own or operate supply nodes. Maps to the 'company' node kind in the supply graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -214,19 +242,47 @@ export const objCompanyEntity = defineObject({
     companyName: str(),
     isicCode: str(),
     riskScore: dbl(),
-    isVerified: bool(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSuppliesMaterial = defineLink({
-  apiName: "suppliesMaterial",
+export const objDependencyEdge = defineObject({
+  apiName: "DependencyEdge",
+  displayName: "Dependency Edge",
+  pluralDisplayName: "Dependency Edges",
+  description: "A directed edge between two supply nodes carrying a relation type (suppliesMaterial or suppliesAssembly). Keyed as dep-{from}-{relation}-{to} in the AT PDS record collection com.et",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    relationType: str(),
+    sourceNodeId: str(),
+    targetNodeId: str(),
+    edgeWeight: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkSuppliesMaterialEdge = defineLink({
+  apiName: "suppliesMaterialEdge",
   one: {
     object: objSupplierEntity,
     metadata: {
@@ -248,77 +304,31 @@ export const linkSuppliesMaterial = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMaterialInAssembly = defineLink({
-  apiName: "materialInAssembly",
+export const linkAssemblyConsumesMaterial = defineLink({
+  apiName: "assemblyConsumesMaterial",
   one: {
+    object: objAssemblyProduct,
+    metadata: {
+      apiName: "consumedMaterials",
+      displayName: "consumedMaterials",
+      pluralDisplayName: "consumedMaterials",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objMaterialItem,
     metadata: {
-      apiName: "assembliesContaining",
-      displayName: "assembliesContaining",
-      pluralDisplayName: "assembliesContaining",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAssemblyProduct,
-    metadata: {
-      apiName: "componentMaterials",
-      displayName: "componentMaterials",
-      pluralDisplayName: "componentMaterials",
+      apiName: "consumingAssemblies",
+      displayName: "consumingAssemblies",
+      pluralDisplayName: "consumingAssemblies",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatedByCompany = defineLink({
-  apiName: "operatedByCompany",
-  one: {
-    object: objSupplierEntity,
-    metadata: {
-      apiName: "suppliersOf",
-      displayName: "suppliersOf",
-      pluralDisplayName: "suppliersOf",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCompanyEntity,
-    metadata: {
-      apiName: "operatingCompanies",
-      displayName: "operatingCompanies",
-      pluralDisplayName: "operatingCompanies",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProducedByCompany = defineLink({
-  apiName: "producedByCompany",
-  one: {
-    object: objAssemblyProduct,
-    metadata: {
-      apiName: "assembliesProduced",
-      displayName: "assembliesProduced",
-      pluralDisplayName: "assembliesProduced",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCompanyEntity,
-    metadata: {
-      apiName: "producingCompanies",
-      displayName: "producingCompanies",
-      pluralDisplayName: "producingCompanies",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDependencyEdgeLinks = defineLink({
-  apiName: "dependencyEdgeLinks",
+export const linkDependencyEdgeLink = defineLink({
+  apiName: "dependencyEdgeLink",
   one: {
     object: objSupplyNode,
     metadata: {
@@ -340,36 +350,109 @@ export const linkDependencyEdgeLinks = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkCompanyOperatesNode = defineLink({
+  apiName: "companyOperatesNode",
+  one: {
+    object: objCompanyEntity,
+    metadata: {
+      apiName: "operatedNodes",
+      displayName: "operatedNodes",
+      pluralDisplayName: "operatedNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSupplyNode,
+    metadata: {
+      apiName: "operatingCompany",
+      displayName: "operatingCompany",
+      pluralDisplayName: "operatingCompany",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSupplierProvidesToAssembly = defineLink({
+  apiName: "supplierProvidesToAssembly",
+  one: {
+    object: objSupplierEntity,
+    metadata: {
+      apiName: "suppliedAssemblies",
+      displayName: "suppliedAssemblies",
+      pluralDisplayName: "suppliedAssemblies",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAssemblyProduct,
+    metadata: {
+      apiName: "receivingAssemblies",
+      displayName: "receivingAssemblies",
+      pluralDisplayName: "receivingAssemblies",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "supplyGraphRegistryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "supplyGraphRegistryGovernedRecords",
+      displayName: "supplyGraphRegistryGovernedRecords",
+      pluralDisplayName: "supplyGraphRegistryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSupplyNode,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "supplyGraphRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "supplyGraphRegistryDomainItems",
+      displayName: "supplyGraphRegistryDomainItems",
+      pluralDisplayName: "supplyGraphRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSupplyNode,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterSupplyNode = defineCreateObjectAction({
   objectType: objSupplyNode,
   apiName: "register-supply-node",
   displayName: "Register Supply Node",
-  description: "Create a new supply node record on the AT PDS with the given nodeKind, displayName, and initial riskScore.",
+  description: "Registers a new supply node (material, assembly, supplier, or company) into the registry, writing the record to the AT PDS collection com.etzhayyim.apps.supplychain.node.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     nodeKind: reqStr(),
-    displayName: reqStr(),
     riskScore: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAssertDependencyEdge = defineCreateObjectAction({
-  objectType: objDependencyEdge,
-  apiName: "assert-dependency-edge",
-  displayName: "Assert Dependency Edge",
-  description: "Create a new dependency edge between two existing supply nodes with the specified relationType and confidence.",
-  status: "active",
-  parameterConfiguration: {
-    edgeId: reqStr(),
-    relationType: reqStr(),
-    sourceNodeId: reqStr(),
-    targetNodeId: reqStr(),
+    isRegistered: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +465,13 @@ export const actionUpdateNodeRiskScore = defineCreateObjectAction({
   objectType: objSupplyNode,
   apiName: "update-node-risk-score",
   displayName: "Update Node Risk Score",
-  description: "Revise the riskScore on an existing supply node and record the assessment timestamp.",
+  description: "Updates the riskScore property on an existing supply node, recalculating aggregate scores for dependent assemblies if needed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     nodeKind: reqStr(),
-    displayName: reqStr(),
     riskScore: reqDbl(),
+    isRegistered: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,13 +484,13 @@ export const actionVerifySupplierIdentity = defineCreateObjectAction({
   objectType: objSupplierEntity,
   apiName: "verify-supplier-identity",
   displayName: "Verify Supplier Identity",
-  description: "Mark a supplier entity as verified and update the lastVerified timestamp.",
+  description: "Marks a supplier entity as identity-verified after passing the verification workflow, setting identityVerified to true.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    legalName: reqStr(),
-    countryCode: reqStr(),
-    riskScore: reqDbl(),
+    supplierName: reqStr(),
+    identityVerified: reqBool(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +503,32 @@ export const actionDeactivateSupplier = defineCreateObjectAction({
   objectType: objSupplierEntity,
   apiName: "deactivate-supplier",
   displayName: "Deactivate Supplier",
-  description: "Set isActive to false on a supplier entity, flagging it as inactive in the registry.",
+  description: "Deactivates a supplier entity by setting isActive to false and recording the deactivatedAt timestamp, preventing new dependency edges from being created.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    legalName: reqStr(),
-    countryCode: reqStr(),
-    riskScore: reqDbl(),
+    supplierName: reqStr(),
+    identityVerified: reqBool(),
+    isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAssertDependencyEdge = defineCreateObjectAction({
+  objectType: objDependencyEdge,
+  apiName: "assert-dependency-edge",
+  displayName: "Assert Dependency Edge",
+  description: "Creates or updates a dependency edge between two supply nodes, validating that both source and target nodes exist and are active in the registry.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    relationType: reqStr(),
+    sourceNodeId: reqStr(),
+    targetNodeId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

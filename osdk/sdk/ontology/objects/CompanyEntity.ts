@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SupplierEntity } from './SupplierEntity.js';
-import type { AssemblyProduct } from './AssemblyProduct.js';
+import type { SupplyNode } from './SupplyNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +17,7 @@ import type {
 
 export namespace CompanyEntity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'companyName'
     | 'createdAt'
     | 'egressPermitted'
@@ -25,18 +25,24 @@ export namespace CompanyEntity {
     | 'executionMode'
     | 'governanceStatus'
     | 'isicCode'
-    | 'isVerified'
-    | 'registeredAt'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'riskScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly operatingCompanies: $SingleLinkAccessor<SupplierEntity>;
-    readonly producingCompanies: $SingleLinkAccessor<AssemblyProduct>;
+    readonly operatedNodes: SupplyNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +88,21 @@ export namespace CompanyEntity {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'LastUpdated'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface CompanyEntity extends $ObjectTypeDefinition {
     strictProps: CompanyEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CompanyEntity';
-    description: "A specialised supply node of kind 'company' representing a corporate entity in the supply graph.";
+    description: "A corporate entity that may own or operate supply nodes. Maps to the 'company' node kind in the supply graph.";
     displayName: 'Company Entity';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,24 @@ export interface CompanyEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operatingCompanies: $ObjectMetadata.Link<SupplierEntity, false>;
-      producingCompanies: $ObjectMetadata.Link<AssemblyProduct, false>;
+      operatedNodes: $ObjectMetadata.Link<SupplyNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +223,21 @@ export interface CompanyEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'LastUpdated'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -18,25 +18,33 @@ import type {
 
 export namespace MaterialItem {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstRegistered'
     | 'governanceStatus'
-    | 'isSubstitutable'
+    | 'lastUpdated'
     | 'materialName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'riskScore'
     | 'unitOfMeasure'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assembliesContaining: AssemblyProduct.ObjectSet;
+    readonly consumingAssemblies: $SingleLinkAccessor<AssemblyProduct>;
     readonly supplyingSuppliers: $SingleLinkAccessor<SupplierEntity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,27 +72,33 @@ export namespace MaterialItem {
     /**
      *   property status: active
      *
-     *   display name: 'FirstRegistered'
-     */
-    readonly firstRegistered: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSubstitutable'
+     *   display name: 'LastUpdated'
      */
-    readonly isSubstitutable: $PropType['boolean'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MaterialName'
      */
     readonly materialName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface MaterialItem extends $ObjectTypeDefinition {
     strictProps: MaterialItem.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MaterialItem';
-    description: "A specialised supply node of kind 'material' that can be supplied by suppliers and composed into assemblies.";
+    description: "A raw or processed material that can be supplied by a supplier and consumed by an assembly. Maps to the 'material' node kind in the supply graph.";
     displayName: 'Material Item';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface MaterialItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assembliesContaining: $ObjectMetadata.Link<AssemblyProduct, true>;
+      consumingAssemblies: $ObjectMetadata.Link<AssemblyProduct, false>;
       supplyingSuppliers: $ObjectMetadata.Link<SupplierEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,27 +208,33 @@ export interface MaterialItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstRegistered'
-       */
-      firstRegistered: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSubstitutable'
+       *   display name: 'LastUpdated'
        */
-      isSubstitutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MaterialName'
        */
       materialName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
