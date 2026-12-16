@@ -2,7 +2,7 @@
   "actionTypes": {
     "assert-dependency-edge": {
       "apiName": "assert-dependency-edge",
-      "description": "Create a new dependency edge between two existing supply nodes with the specified relationType and confidence.",
+      "description": "Creates or updates a dependency edge between two supply nodes, validating that both source and target nodes exist and are active in the registry.",
       "displayName": "Assert Dependency Edge",
       "operations": [
         {
@@ -11,12 +11,12 @@
         }
       ],
       "parameters": {
-        "confidence": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Confidence",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -29,13 +29,13 @@
           "required": true,
           "typeClasses": []
         },
-        "edgeId": {
+        "edgeWeight": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "EdgeId",
-          "required": true,
+          "displayName": "EdgeWeight",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -53,7 +53,7 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -118,12 +118,12 @@
             }
           }
         },
-        "registeredAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RegisteredAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -134,6 +134,15 @@
           "description": "",
           "displayName": "RelationType",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sourceNodeId": {
@@ -178,7 +187,7 @@
     },
     "deactivate-supplier": {
       "apiName": "deactivate-supplier",
-      "description": "Set isActive to false on a supplier entity, flagging it as inactive in the registry.",
+      "description": "Deactivates a supplier entity by setting isActive to false and recording the deactivatedAt timestamp, preventing new dependency edges from being created.",
       "displayName": "Deactivate Supplier",
       "operations": [
         {
@@ -187,13 +196,13 @@
         }
       ],
       "parameters": {
-        "countryCode": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CountryCode",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -203,6 +212,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deactivatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeactivatedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -285,31 +303,40 @@
             }
           }
         },
+        "identityVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IdentityVerified",
+          "required": true,
+          "typeClasses": []
+        },
         "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "lastVerified": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastVerified",
-          "required": false,
-          "typeClasses": []
-        },
-        "legalName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LegalName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "riskScore": {
@@ -318,6 +345,15 @@
           },
           "description": "",
           "displayName": "RiskScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "supplierName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SupplierName",
           "required": true,
           "typeClasses": []
         },
@@ -345,7 +381,7 @@
     },
     "register-supply-node": {
       "apiName": "register-supply-node",
-      "description": "Create a new supply node record on the AT PDS with the given nodeKind, displayName, and initial riskScore.",
+      "description": "Registers a new supply node (material, assembly, supplier, or company) into the registry, writing the record to the AT PDS collection com.etzhayyim.apps.supplychain.node.",
       "displayName": "Register Supply Node",
       "operations": [
         {
@@ -354,21 +390,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "displayName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -452,22 +488,13 @@
             }
           }
         },
-        "isicCode": {
+        "isRegistered": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "IsicCode",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastUpdated": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastUpdated",
-          "required": false,
+          "displayName": "IsRegistered",
+          "required": true,
           "typeClasses": []
         },
         "nodeKind": {
@@ -477,6 +504,33 @@
           "description": "",
           "displayName": "NodeKind",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "riskScore": {
@@ -512,7 +566,7 @@
     },
     "update-node-risk-score": {
       "apiName": "update-node-risk-score",
-      "description": "Revise the riskScore on an existing supply node and record the assessment timestamp.",
+      "description": "Updates the riskScore property on an existing supply node, recalculating aggregate scores for dependent assemblies if needed.",
       "displayName": "Update Node Risk Score",
       "operations": [
         {
@@ -521,21 +575,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "displayName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -619,22 +673,13 @@
             }
           }
         },
-        "isicCode": {
+        "isRegistered": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "IsicCode",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastUpdated": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastUpdated",
-          "required": false,
+          "displayName": "IsRegistered",
+          "required": true,
           "typeClasses": []
         },
         "nodeKind": {
@@ -644,6 +689,33 @@
           "description": "",
           "displayName": "NodeKind",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "riskScore": {
@@ -679,7 +751,7 @@
     },
     "verify-supplier-identity": {
       "apiName": "verify-supplier-identity",
-      "description": "Mark a supplier entity as verified and update the lastVerified timestamp.",
+      "description": "Marks a supplier entity as identity-verified after passing the verification workflow, setting identityVerified to true.",
       "displayName": "Verify Supplier Identity",
       "operations": [
         {
@@ -688,13 +760,13 @@
         }
       ],
       "parameters": {
-        "countryCode": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CountryCode",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -704,6 +776,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deactivatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeactivatedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -786,31 +867,40 @@
             }
           }
         },
+        "identityVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IdentityVerified",
+          "required": true,
+          "typeClasses": []
+        },
         "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "lastVerified": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastVerified",
-          "required": false,
-          "typeClasses": []
-        },
-        "legalName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LegalName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "riskScore": {
@@ -819,6 +909,15 @@
           },
           "description": "",
           "displayName": "RiskScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "supplierName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SupplierName",
           "required": true,
           "typeClasses": []
         },
@@ -847,117 +946,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-supplychain under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AssemblyProduct": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -966,20 +1057,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "componentMaterials",
-          "cardinality": "ONE",
-          "displayName": "componentMaterials",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MaterialItem.material-in-assembly.AssemblyProduct",
+          "apiName": "consumedMaterials",
+          "cardinality": "MANY",
+          "displayName": "consumedMaterials",
+          "linkTypeRid": "ri.AssemblyProduct.assembly-consumes-material.MaterialItem",
           "objectTypeApiName": "MaterialItem",
           "status": "ACTIVE"
         },
         {
-          "apiName": "assembliesProduced",
-          "cardinality": "MANY",
-          "displayName": "assembliesProduced",
-          "linkTypeRid": "ri.AssemblyProduct.produced-by-company.CompanyEntity",
-          "objectTypeApiName": "CompanyEntity",
+          "apiName": "receivingAssemblies",
+          "cardinality": "ONE",
+          "displayName": "receivingAssemblies",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SupplierEntity.supplier-provides-to-assembly.AssemblyProduct",
+          "objectTypeApiName": "SupplierEntity",
           "status": "ACTIVE"
         }
       ],
@@ -987,7 +1078,7 @@
         "aliases": [],
         "apiName": "AssemblyProduct",
         "datasources": [],
-        "description": "A specialised supply node of kind 'assembly' that is composed of one or more materials.",
+        "description": "An assembled product composed of one or more material items. Maps to the 'assembly' node kind in the supply graph.",
         "displayName": "Assembly Product",
         "icon": {
           "color": "#2D72D2",
@@ -997,12 +1088,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "componentCount": {
+          "billOfMaterialsCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ComponentCount",
-            "rid": "ri.AssemblyProduct.componentCount",
+            "displayName": "BillOfMaterialsCount",
+            "rid": "ri.AssemblyProduct.billOfMaterialsCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AssemblyProduct.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1069,24 +1172,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isProductionReady": {
+          "lastUpdated": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsProductionReady",
-            "rid": "ri.AssemblyProduct.isProductionReady",
+            "displayName": "LastUpdated",
+            "rid": "ri.AssemblyProduct.lastUpdated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastAssessed": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastAssessed",
-            "rid": "ri.AssemblyProduct.lastAssessed",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AssemblyProduct.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1099,6 +1202,18 @@
             },
             "displayName": "ProductName",
             "rid": "ri.AssemblyProduct.productName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AssemblyProduct.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1151,7 +1266,7 @@
     "CompanyEntity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1160,21 +1275,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "operatingCompanies",
-          "cardinality": "ONE",
-          "displayName": "operatingCompanies",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SupplierEntity.operated-by-company.CompanyEntity",
-          "objectTypeApiName": "SupplierEntity",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "producingCompanies",
-          "cardinality": "ONE",
-          "displayName": "producingCompanies",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AssemblyProduct.produced-by-company.CompanyEntity",
-          "objectTypeApiName": "AssemblyProduct",
+          "apiName": "operatedNodes",
+          "cardinality": "MANY",
+          "displayName": "operatedNodes",
+          "linkTypeRid": "ri.CompanyEntity.company-operates-node.SupplyNode",
+          "objectTypeApiName": "SupplyNode",
           "status": "ACTIVE"
         }
       ],
@@ -1182,7 +1287,7 @@
         "aliases": [],
         "apiName": "CompanyEntity",
         "datasources": [],
-        "description": "A specialised supply node of kind 'company' representing a corporate entity in the supply graph.",
+        "description": "A corporate entity that may own or operate supply nodes. Maps to the 'company' node kind in the supply graph.",
         "displayName": "Company Entity",
         "icon": {
           "color": "#2D72D2",
@@ -1192,6 +1297,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CompanyEntity.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "companyName": {
             "dataType": {
               "type": "string"
@@ -1264,18 +1381,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsVerified",
-            "rid": "ri.CompanyEntity.isVerified",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "isicCode": {
             "dataType": {
               "type": "string"
@@ -1288,12 +1393,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "lastUpdated": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.CompanyEntity.registeredAt",
+            "displayName": "LastUpdated",
+            "rid": "ri.CompanyEntity.lastUpdated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CompanyEntity.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CompanyEntity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1346,7 +1475,7 @@
     "DependencyEdge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1359,7 +1488,7 @@
           "cardinality": "ONE",
           "displayName": "sourceNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SupplyNode.dependency-edge-links.DependencyEdge",
+          "linkTypeRid": "ri.SupplyNode.dependency-edge-link.DependencyEdge",
           "objectTypeApiName": "SupplyNode",
           "status": "ACTIVE"
         }
@@ -1368,7 +1497,7 @@
         "aliases": [],
         "apiName": "DependencyEdge",
         "datasources": [],
-        "description": "A directed edge between two supply nodes, carrying a relation type that encodes supply or composition semantics.",
+        "description": "A directed edge between two supply nodes carrying a relation type (suppliesMaterial or suppliesAssembly). Keyed as dep-{from}-{relation}-{to} in the AT PDS record collection com.et",
         "displayName": "Dependency Edge",
         "icon": {
           "color": "#2D72D2",
@@ -1376,14 +1505,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "edgeId",
+        "primaryKey": "entityId",
         "properties": {
-          "confidence": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "Confidence",
-            "rid": "ri.DependencyEdge.confidence",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DependencyEdge.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1402,12 +1531,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "edgeId": {
+          "edgeWeight": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "EdgeId",
-            "rid": "ri.DependencyEdge.edgeId",
+            "displayName": "EdgeWeight",
+            "rid": "ri.DependencyEdge.edgeWeight",
             "status": {
               "type": "active"
             },
@@ -1462,12 +1591,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.DependencyEdge.registeredAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DependencyEdge.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1480,6 +1609,18 @@
             },
             "displayName": "RelationType",
             "rid": "ri.DependencyEdge.relationType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DependencyEdge.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1537,14 +1678,14 @@
         },
         "rid": "ri.DependencyEdge",
         "status": "ACTIVE",
-        "titleProperty": "edgeId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MaterialItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1557,15 +1698,16 @@
           "cardinality": "ONE",
           "displayName": "supplyingSuppliers",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SupplierEntity.supplies-material.MaterialItem",
+          "linkTypeRid": "ri.SupplierEntity.supplies-material-edge.MaterialItem",
           "objectTypeApiName": "SupplierEntity",
           "status": "ACTIVE"
         },
         {
-          "apiName": "assembliesContaining",
-          "cardinality": "MANY",
-          "displayName": "assembliesContaining",
-          "linkTypeRid": "ri.MaterialItem.material-in-assembly.AssemblyProduct",
+          "apiName": "consumingAssemblies",
+          "cardinality": "ONE",
+          "displayName": "consumingAssemblies",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AssemblyProduct.assembly-consumes-material.MaterialItem",
           "objectTypeApiName": "AssemblyProduct",
           "status": "ACTIVE"
         }
@@ -1574,7 +1716,7 @@
         "aliases": [],
         "apiName": "MaterialItem",
         "datasources": [],
-        "description": "A specialised supply node of kind 'material' that can be supplied by suppliers and composed into assemblies.",
+        "description": "A raw or processed material that can be supplied by a supplier and consumed by an assembly. Maps to the 'material' node kind in the supply graph.",
         "displayName": "Material Item",
         "icon": {
           "color": "#2D72D2",
@@ -1584,6 +1726,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MaterialItem.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1632,18 +1786,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstRegistered": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FirstRegistered",
-            "rid": "ri.MaterialItem.firstRegistered",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1656,12 +1798,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSubstitutable": {
+          "lastUpdated": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsSubstitutable",
-            "rid": "ri.MaterialItem.isSubstitutable",
+            "displayName": "LastUpdated",
+            "rid": "ri.MaterialItem.lastUpdated",
             "status": {
               "type": "active"
             },
@@ -1674,6 +1816,30 @@
             },
             "displayName": "MaterialName",
             "rid": "ri.MaterialItem.materialName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MaterialItem.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MaterialItem.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1738,7 +1904,7 @@
     "SupplierEntity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1750,16 +1916,16 @@
           "apiName": "suppliedMaterials",
           "cardinality": "MANY",
           "displayName": "suppliedMaterials",
-          "linkTypeRid": "ri.SupplierEntity.supplies-material.MaterialItem",
+          "linkTypeRid": "ri.SupplierEntity.supplies-material-edge.MaterialItem",
           "objectTypeApiName": "MaterialItem",
           "status": "ACTIVE"
         },
         {
-          "apiName": "suppliersOf",
+          "apiName": "suppliedAssemblies",
           "cardinality": "MANY",
-          "displayName": "suppliersOf",
-          "linkTypeRid": "ri.SupplierEntity.operated-by-company.CompanyEntity",
-          "objectTypeApiName": "CompanyEntity",
+          "displayName": "suppliedAssemblies",
+          "linkTypeRid": "ri.SupplierEntity.supplier-provides-to-assembly.AssemblyProduct",
+          "objectTypeApiName": "AssemblyProduct",
           "status": "ACTIVE"
         }
       ],
@@ -1767,7 +1933,7 @@
         "aliases": [],
         "apiName": "SupplierEntity",
         "datasources": [],
-        "description": "A specialised supply node of kind 'supplier' that provides materials to assemblies.",
+        "description": "A registered supplier that provides materials to assemblies. Maps to the 'supplier' node kind. Identity verification is enforced via the verifySupplierIdentity action.",
         "displayName": "Supplier Entity",
         "icon": {
           "color": "#2D72D2",
@@ -1777,12 +1943,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "countryCode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CountryCode",
-            "rid": "ri.SupplierEntity.countryCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SupplierEntity.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1795,6 +1961,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.SupplierEntity.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deactivatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeactivatedAt",
+            "rid": "ri.SupplierEntity.deactivatedAt",
             "status": {
               "type": "active"
             },
@@ -1849,6 +2027,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "identityVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IdentityVerified",
+            "rid": "ri.SupplierEntity.identityVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isActive": {
             "dataType": {
               "type": "boolean"
@@ -1861,24 +2051,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastVerified",
-            "rid": "ri.SupplierEntity.lastVerified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SupplierEntity.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "legalName": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LegalName",
-            "rid": "ri.SupplierEntity.legalName",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SupplierEntity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1891,6 +2081,18 @@
             },
             "displayName": "RiskScore",
             "rid": "ri.SupplierEntity.riskScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "supplierName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SupplierName",
+            "rid": "ri.SupplierEntity.supplierName",
             "status": {
               "type": "active"
             },
@@ -1931,7 +2133,7 @@
     "SupplyNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1943,8 +2145,35 @@
           "apiName": "outgoingEdges",
           "cardinality": "MANY",
           "displayName": "outgoingEdges",
-          "linkTypeRid": "ri.SupplyNode.dependency-edge-links.DependencyEdge",
+          "linkTypeRid": "ri.SupplyNode.dependency-edge-link.DependencyEdge",
           "objectTypeApiName": "DependencyEdge",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "operatingCompany",
+          "cardinality": "ONE",
+          "displayName": "operatingCompany",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CompanyEntity.company-operates-node.SupplyNode",
+          "objectTypeApiName": "CompanyEntity",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.supply-graph-registry-to-repository-anchor.SupplyNode",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.supply-graph-registry-to-canonical-parent.SupplyNode",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1952,7 +2181,7 @@
         "aliases": [],
         "apiName": "SupplyNode",
         "datasources": [],
-        "description": "A node in the supply graph representing a material, assembly, supplier, or company entity, identified by a derived PDS record key.",
+        "description": "A single node in the supply graph, typed as material, assembly, supplier, or company. Each node is identified by a lowercased node-{nodeId} key written to the AT PDS record collect",
         "displayName": "Supply Node",
         "icon": {
           "color": "#2D72D2",
@@ -1962,24 +2191,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.SupplyNode.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SupplyNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "displayName": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DisplayName",
-            "rid": "ri.SupplyNode.displayName",
+            "displayName": "CreatedAt",
+            "rid": "ri.SupplyNode.createdAt",
             "status": {
               "type": "active"
             },
@@ -2034,24 +2263,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isicCode": {
+          "isRegistered": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "IsicCode",
-            "rid": "ri.SupplyNode.isicCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastUpdated": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastUpdated",
-            "rid": "ri.SupplyNode.lastUpdated",
+            "displayName": "IsRegistered",
+            "rid": "ri.SupplyNode.isRegistered",
             "status": {
               "type": "active"
             },
@@ -2064,6 +2281,42 @@
             },
             "displayName": "NodeKind",
             "rid": "ri.SupplyNode.nodeKind",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SupplyNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.SupplyNode.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SupplyNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2112,54 +2365,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "supplyGraphRegistryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "supplyGraphRegistryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.supply-graph-registry-to-repository-anchor.SupplyNode",
+          "objectTypeApiName": "SupplyNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "supplyGraphRegistryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "supplyGraphRegistryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.supply-graph-registry-to-canonical-parent.SupplyNode",
+          "objectTypeApiName": "SupplyNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSupplychain",
-    "description": "A supply-graph registry ontology modelling supplier, material, assembly, and company nodes with typed dependency edges and per-node risk scoring, built on AT Protocol PDS records.",
-    "displayName": "Supply Graph Registry",
+    "description": "A supply-graph registry ontology modelling supplier, material, assembly, company, and dependency-edge nodes with per-node risk scoring, built on AT Protocol PDS record collections.",
+    "displayName": "Itōnami Supply Graph Registry",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-supplychain-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

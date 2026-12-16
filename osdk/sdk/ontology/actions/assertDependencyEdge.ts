@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace assertDependencyEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidence: {
-      displayName: 'Confidence';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,11 +23,11 @@ export namespace assertDependencyEdge {
       nullable: false;
       type: 'timestamp';
     };
-    edgeId: {
-      displayName: 'EdgeId';
+    edgeWeight: {
+      displayName: 'EdgeWeight';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -38,7 +38,7 @@ export namespace assertDependencyEdge {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -53,16 +53,22 @@ export namespace assertDependencyEdge {
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     relationType: {
       displayName: 'RelationType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sourceNodeId: {
@@ -92,26 +98,28 @@ export namespace assertDependencyEdge {
   };
 
   /**
-   * Create a new dependency edge between two existing supply nodes with the specified relationType and confidence.
+   * Creates or updates a dependency edge between two supply nodes, validating that both source and target nodes exist and are active in the registry.
    */
   export interface Params {
-    readonly confidence?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly edgeId: ActionParam.PrimitiveType<'string'>;
+    readonly edgeWeight?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly relationType: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceNodeId: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +133,7 @@ export namespace assertDependencyEdge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new dependency edge between two existing supply nodes with the specified relationType and confidence.
+     * Creates or updates a dependency edge between two supply nodes, validating that both source and target nodes exist and are active in the registry.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: assertDependencyEdge.Params,
@@ -140,21 +148,22 @@ export namespace assertDependencyEdge {
 }
 
 /**
- * Create a new dependency edge between two existing supply nodes with the specified relationType and confidence.
+ * Creates or updates a dependency edge between two supply nodes, validating that both source and target nodes exist and are active in the registry.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidence]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} edgeId
+ * @param {ActionParam.PrimitiveType<"double">} [edgeWeight]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entityId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} relationType
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceNodeId
  * @param {ActionParam.PrimitiveType<"string">} targetNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -163,7 +172,7 @@ export namespace assertDependencyEdge {
 export interface assertDependencyEdge extends ActionDefinition<assertDependencyEdge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'assertDependencyEdge';
-    description: 'Create a new dependency edge between two existing supply nodes with the specified relationType and confidence.';
+    description: 'Creates or updates a dependency edge between two supply nodes, validating that both source and target nodes exist and are active in the registry.';
     displayName: 'Assert Dependency Edge';
     modifiedEntities: {
       DependencyEdge: {

@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateNodeRiskScore {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displayName: {
-      displayName: 'DisplayName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +47,34 @@ export namespace updateNodeRiskScore {
       nullable: false;
       type: 'string';
     };
-    isicCode: {
-      displayName: 'IsicCode';
+    isRegistered: {
+      displayName: 'IsRegistered';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    lastUpdated: {
-      displayName: 'LastUpdated';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'boolean';
     };
     nodeKind: {
       displayName: 'NodeKind';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     riskScore: {
@@ -86,12 +98,12 @@ export namespace updateNodeRiskScore {
   };
 
   /**
-   * Revise the riskScore on an existing supply node and record the assessment timestamp.
+   * Updates the riskScore property on an existing supply node, recalculating aggregate scores for dependent assemblies if needed.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,11 +113,15 @@ export namespace updateNodeRiskScore {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isicCode?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isRegistered: ActionParam.PrimitiveType<'boolean'>;
 
     readonly nodeKind: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly riskScore: ActionParam.PrimitiveType<'double'>;
 
@@ -117,7 +133,7 @@ export namespace updateNodeRiskScore {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Revise the riskScore on an existing supply node and record the assessment timestamp.
+     * Updates the riskScore property on an existing supply node, recalculating aggregate scores for dependent assemblies if needed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateNodeRiskScore.Params,
@@ -132,21 +148,23 @@ export namespace updateNodeRiskScore {
 }
 
 /**
- * Revise the riskScore on an existing supply node and record the assessment timestamp.
+ * Updates the riskScore property on an existing supply node, recalculating aggregate scores for dependent assemblies if needed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [isicCode]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"boolean">} isRegistered
  * @param {ActionParam.PrimitiveType<"string">} nodeKind
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} riskScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +172,7 @@ export namespace updateNodeRiskScore {
 export interface updateNodeRiskScore extends ActionDefinition<updateNodeRiskScore.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateNodeRiskScore';
-    description: 'Revise the riskScore on an existing supply node and record the assessment timestamp.';
+    description: 'Updates the riskScore property on an existing supply node, recalculating aggregate scores for dependent assemblies if needed.';
     displayName: 'Update Node Risk Score';
     modifiedEntities: {
       SupplyNode: {

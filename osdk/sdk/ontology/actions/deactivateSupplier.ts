@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateSupplier {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    countryCode: {
-      displayName: 'CountryCode';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    deactivatedAt: {
+      displayName: 'DeactivatedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -47,29 +53,41 @@ export namespace deactivateSupplier {
       nullable: false;
       type: 'string';
     };
+    identityVerified: {
+      displayName: 'IdentityVerified';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastVerified: {
-      displayName: 'LastVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    legalName: {
-      displayName: 'LegalName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     riskScore: {
       displayName: 'RiskScore';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
+    };
+    supplierName: {
+      displayName: 'SupplierName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace deactivateSupplier {
   };
 
   /**
-   * Set isActive to false on a supplier entity, flagging it as inactive in the registry.
+   * Deactivates a supplier entity by setting isActive to false and recording the deactivatedAt timestamp, preventing new dependency edges from being created.
    */
   export interface Params {
-    readonly countryCode: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deactivatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +121,17 @@ export namespace deactivateSupplier {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly identityVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastVerified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly legalName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly riskScore: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly riskScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly supplierName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace deactivateSupplier {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Set isActive to false on a supplier entity, flagging it as inactive in the registry.
+     * Deactivates a supplier entity by setting isActive to false and recording the deactivatedAt timestamp, preventing new dependency edges from being created.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateSupplier.Params,
@@ -132,29 +156,32 @@ export namespace deactivateSupplier {
 }
 
 /**
- * Set isActive to false on a supplier entity, flagging it as inactive in the registry.
+ * Deactivates a supplier entity by setting isActive to false and recording the deactivatedAt timestamp, preventing new dependency edges from being created.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} countryCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deactivatedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerified]
- * @param {ActionParam.PrimitiveType<"string">} legalName
- * @param {ActionParam.PrimitiveType<"double">} riskScore
+ * @param {ActionParam.PrimitiveType<"boolean">} identityVerified
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [riskScore]
+ * @param {ActionParam.PrimitiveType<"string">} supplierName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deactivateSupplier extends ActionDefinition<deactivateSupplier.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateSupplier';
-    description: 'Set isActive to false on a supplier entity, flagging it as inactive in the registry.';
+    description: 'Deactivates a supplier entity by setting isActive to false and recording the deactivatedAt timestamp, preventing new dependency edges from being created.';
     displayName: 'Deactivate Supplier';
     modifiedEntities: {
       SupplierEntity: {
